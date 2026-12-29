@@ -50,3 +50,19 @@ jobs:
         with:
           name: Hello-ipa
           path: Hello.ipa
+
+      - name: Version simulateur
+        run: |
+          cp -R Payload/Hello.app Hello.app
+          for a in arm64 x86_64; do
+            xcrun -sdk iphonesimulator swiftc -target $a-apple-ios15.0-simulator -parse-as-library App.swift -o Hello-$a
+          done
+          lipo -create Hello-arm64 Hello-x86_64 -output Hello.app/Hello
+          plutil -replace CFBundleSupportedPlatforms -json '["iPhoneSimulator"]' Hello.app/Info.plist
+          zip -r Hello-simulateur.zip Hello.app
+
+      - name: Publier la version simulateur
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hello-simulateur
+          path: Hello-simulateur.zip
